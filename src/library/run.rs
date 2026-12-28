@@ -61,7 +61,6 @@ pub struct RunArgs {
 /// let exit_code = run(args);
 /// assert_eq!(exit_code, ExitCode::SUCCESS);
 /// ```
-#[must_use]
 pub fn run(args: RunArgs) -> ExitCode {
     let (send, receive) = mpsc::channel();
 
