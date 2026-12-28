@@ -16,9 +16,10 @@ fn in_empty_folder(world: &mut World) {
     world.workspace = Some(tempfile::tempdir().unwrap());
 }
 
-#[when(expr = "I run {string}")]
-async fn i_run(world: &mut World, command: String) {
-    let mut args = shellwords::split(&command).unwrap().into_iter();
+#[when("I run")]
+async fn i_run(world: &mut World, step: &Step) {
+    let command = step.docstring().unwrap().trim();
+    let mut args = shellwords::split(command).unwrap().into_iter();
     let mut executable = args.next().unwrap();
     if executable == "conc" {
         let cwd = std::env::current_dir().unwrap();
