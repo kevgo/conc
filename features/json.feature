@@ -2,7 +2,10 @@ Feature: display command results as JSON
 
   Scenario: concurrent commands preserve both streams and escape special characters
     Given the environment variable MESSAGE is '"one"\n\\two'
-    When I run "conc --show=json 'printf $MESSAGE' 'echo out; echo error >&2; exit 7'"
+    When I run
+      """
+      conc --show=json 'printf $MESSAGE' 'echo out; echo error >&2; exit 7'
+      """
     Then STDOUT is JSON in any order:
       """
       [
@@ -28,7 +31,10 @@ Feature: display command results as JSON
     And the exit code is 7
 
   Scenario: --error-on-output reports either stream and preserves command exit codes
-    When I run "conc --show=json --error-on-output 'echo out' 'echo warning >&2' 'echo out; exit 7'"
+    When I run
+      """
+      conc --show=json --error-on-output 'echo out' 'echo warning >&2' 'echo out; exit 7'
+      """
     Then STDOUT is JSON in any order:
       """
       [
@@ -62,7 +68,10 @@ Feature: display command results as JSON
     And the exit code is 7
 
   Scenario: sequential commands respect redirection and --error-on-output
-    When I run "conc --show=json --sequential --stderr-to-stdout --error-on-output 'echo out; echo error >&2' 'exit 0'"
+    When I run
+      """
+      conc --show=json --sequential --stderr-to-stdout --error-on-output 'echo out; echo error >&2' 'exit 0'
+      """
     Then STDOUT is JSON:
       """
       [
@@ -90,7 +99,10 @@ Feature: display command results as JSON
   @unix
   Scenario: the shell cannot be started
     Given the environment variable PATH is ""
-    When I run "conc --show=json 'echo one'"
+    When I run
+      """
+      conc --show=json 'echo one'
+      """
     Then STDOUT is JSON:
       """
       [

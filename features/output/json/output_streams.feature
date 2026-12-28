@@ -1,7 +1,10 @@
 Feature: display command results as JSON
 
   Scenario: output to STDOUT
-    When I run "conc --show=json 'echo one' 'echo two'"
+    When I run
+      """
+      conc --show=json 'echo one' 'echo two'
+      """
     Then STDOUT is JSON in any order:
       """
       [
@@ -27,7 +30,10 @@ Feature: display command results as JSON
     And the exit code is 0
 
   Scenario: output to STDERR
-    When I run "conc --show=json 'echo one >&2' 'echo two >&2'"
+    When I run
+      """
+      conc --show=json 'echo one >&2' 'echo two >&2'
+      """
     Then STDOUT is JSON in any order:
       """
       [
@@ -53,7 +59,10 @@ Feature: display command results as JSON
     And the exit code is 0
 
   Scenario: output to both
-    When I run "conc --show=json 'echo output; echo error >&2'"
+    When I run
+      """
+      conc --show=json 'echo output; echo error >&2'
+      """
     Then STDOUT is JSON:
       """
       [

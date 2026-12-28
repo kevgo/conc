@@ -2,7 +2,10 @@ Feature: JSON output never outputs ANSI colors
 
   Scenario: CLICOLOR_FORCE=1
     Given the environment variable CLICOLOR_FORCE is "1"
-    When I run "conc --show=json 'echo one'"
+    When I run
+      """
+      conc --show=json 'echo one'
+      """
     Then STDOUT is JSON:
       """
       [

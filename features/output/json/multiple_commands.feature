@@ -1,7 +1,10 @@
 Feature: display command results as JSON
 
   Scenario: no commands
-    When I run "conc --show=json"
+    When I run
+      """
+      conc --show=json
+      """
     Then STDOUT is JSON:
       """
       []
@@ -10,7 +13,10 @@ Feature: display command results as JSON
     And the exit code is 0
 
   Scenario: multiple commands
-    When I run "conc --show=json 'echo one' 'echo two' 'echo three'"
+    When I run
+      """
+      conc --show=json 'echo one' 'echo two' 'echo three'
+      """
     Then STDOUT is JSON in any order:
       """
       [

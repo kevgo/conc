@@ -1,7 +1,10 @@
 Feature: JSON output preserves newlines
 
   Scenario: preserves newlines in output
-    When I run "conc --show=json 'printf one' 'echo two'"
+    When I run
+      """
+      conc --show=json 'printf one' 'echo two'
+      """
     Then STDOUT is JSON in any order:
       """
       [
@@ -27,7 +30,10 @@ Feature: JSON output preserves newlines
     And the exit code is 0
 
   Scenario: newlines in program arguments
-    When I run "conc --show=json 'printf one' 'echo two'"
+    When I run
+      """
+      conc --show=json 'printf one' 'echo two'
+      """
     Then STDOUT is JSON in any order:
       """
       [
