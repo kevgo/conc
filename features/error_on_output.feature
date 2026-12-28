@@ -2,7 +2,10 @@ Feature: error on output
 
   Scenario: enabled, no output
     Given I'm in an empty folder
-    When I run "conc --error-on-output 'mkdir test'"
+    When I run
+      """
+      conc --error-on-output 'mkdir test'
+      """
     Then STDOUT contains:
       """
       mkdir test
@@ -10,7 +13,10 @@ Feature: error on output
     And the exit code is 0
 
   Scenario: enabled, with output
-    When I run "conc --error-on-output 'echo one'"
+    When I run
+      """
+      conc --error-on-output 'echo one'
+      """
     Then STDOUT contains:
       """
       echo one
@@ -20,7 +26,10 @@ Feature: error on output
 
   Scenario: disabled, no output
     Given I'm in an empty folder
-    When I run "conc 'mkdir test'"
+    When I run
+      """
+      conc 'mkdir test'
+      """
     Then STDOUT contains:
       """
       mkdir test
@@ -28,7 +37,10 @@ Feature: error on output
     And the exit code is 0
 
   Scenario: disabled, with output
-    When I run "conc 'echo one'"
+    When I run
+      """
+      conc 'echo one'
+      """
     Then STDOUT contains:
       """
       echo one
