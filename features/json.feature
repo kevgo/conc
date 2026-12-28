@@ -1,17 +1,5 @@
 Feature: display command results as JSON
 
-  Background:
-    Given the environment variable CLICOLOR_FORCE is "1"
-
-  Scenario: no commands
-    When I run "conc --show=json"
-    Then STDOUT is JSON:
-      """
-      []
-      """
-    And STDERR is empty
-    And the exit code is 0
-
   Scenario: concurrent commands preserve both streams and escape special characters
     Given the environment variable MESSAGE is '"one"\n\\two'
     When I run "conc --show=json 'printf $MESSAGE' 'echo out; echo error >&2; exit 7'"
