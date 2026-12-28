@@ -1,6 +1,7 @@
 use super::run_error::RunError;
 use crate::Executable;
 use nonempty::NonEmpty;
+use std::process::Output;
 use std::sync::mpsc::Sender;
 
 /// Runs the given sequence of executables and communicates the results through the given MPSC sender.
@@ -10,14 +11,8 @@ pub fn run(
     error_on_output: bool,
 ) {
     for executable in runnable {
-        let result = execute(executable);
-        let failed = match &result {
-            Ok(call_result) => {
-                !call_result.output.status.success()
-                    || (error_on_output && call_result.has_output())
-            }
-            Err(_) => true,
-        };
+        let result = execute(executable, error_on_output);
+        let failed = !matches!(&result, Ok(call) if call.conc_exit_code == 0);
         let _ = sender.send(result);
         if failed {
             break;
@@ -26,16 +21,27 @@ pub fn run(
 }
 
 /// Runs the given executable
-fn execute(executable: Executable) -> Result<CallResult, RunError> {
+fn execute(executable: Executable, error_on_output: bool) -> Result<CallResult, RunError> {
     let command_line = executable.command_line();
     let Executable { mut command, name } = executable;
     match command.output() {
-        Ok(output) => Ok(CallResult {
+        Ok(output) => {
+            let error_from_output =
+                error_on_output && (!output.stdout.is_empty() || !output.stderr.is_empty());
+            let exit_code = to_exitcode_u8(output.status.code().unwrap_or(1));
+            Ok(CallResult {
+                name,
+                command_line,
+                conc_exit_code: exit_code.max(u8::from(error_from_output)),
+                error_from_output,
+                output,
+            })
+        }
+        Err(error) => Err(RunError {
             name,
             command_line,
-            output,
+            error,
         }),
-        Err(error) => Err(RunError { name, error }),
     }
 }
 
@@ -43,27 +49,10 @@ fn execute(executable: Executable) -> Result<CallResult, RunError> {
 pub struct CallResult {
     pub name: String,
     pub command_line: String,
-    pub output: std::process::Output,
-}
-
-impl CallResult {
-    pub(crate) fn exit_code(&self) -> u8 {
-        if self.output.status.success() {
-            0
-        } else {
-            to_exitcode_u8(self.output.status.code().unwrap_or(1))
-        }
-    }
-
-    /// indicates whether this call produced any output to STDOUT or STDERR
-    pub(crate) fn has_output(&self) -> bool {
-        !self.output.stdout.is_empty() || !self.output.stderr.is_empty()
-    }
-
-    /// indicates whether this call exited with a success code
-    pub(crate) fn success(&self) -> bool {
-        self.output.status.success()
-    }
+    /// conc's exit code for this command, including the error-on-output rule
+    pub conc_exit_code: u8,
+    pub error_from_output: bool,
+    pub output: Output,
 }
 
 fn to_exitcode_u8(value: i32) -> u8 {

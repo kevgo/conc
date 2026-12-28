@@ -3,6 +3,8 @@ use crate::Executable;
 use crate::library::subshell;
 use colored::Colorize;
 use nonempty::NonEmpty;
+use serde::Serializer;
+use serde_json::json;
 use std::fmt::Debug;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -61,7 +63,7 @@ pub struct RunArgs {
 /// let exit_code = run(args);
 /// assert_eq!(exit_code, ExitCode::SUCCESS);
 /// ```
-#[must_use]
+#[must_use = "check the exit code for command failures"]
 pub fn run(args: RunArgs) -> ExitCode {
     let (send, receive) = mpsc::channel();
 
@@ -86,37 +88,76 @@ pub fn run(args: RunArgs) -> ExitCode {
         drop(send);
     }
 
-    // print results as they arrive and collect exit codes
+    // Collect exit codes as each result is printed.
     let mut exit_code = 0;
-    for call_result in receive {
-        match call_result {
-            Ok(call_result) => {
-                exit_code = exit_code.max(call_result.exit_code());
-                let error_from_output = args.error_on_output && call_result.has_output();
-                if error_from_output {
-                    exit_code = exit_code.max(1);
-                }
-                let call_failed = !call_result.success() || error_from_output;
-                print_result(&call_result, call_failed, args.show, args.stderr_to_stdout);
-            }
-            Err(err) => {
-                println!("{}", err.to_string().red());
-                exit_code = exit_code.max(1);
+    let mut results = receive.into_iter().inspect(|result| {
+        exit_code = exit_code.max(result.as_ref().map_or(1, |call| call.conc_exit_code));
+    });
+    if args.show == Show::Json {
+        if let Err(err) = write_json(io::stdout().lock(), &mut results, args.stderr_to_stdout) {
+            // Still wait for all commands if the output stream closes early.
+            results.for_each(drop);
+            eprintln!("Cannot write JSON: {err}");
+            exit_code = exit_code.max(1);
+        }
+    } else {
+        for result in results {
+            match result {
+                Ok(call) => print_result(&call, args.show, args.stderr_to_stdout),
+                Err(err) => println!("{}", err.to_string().red()),
             }
         }
     }
     ExitCode::from(exit_code)
 }
 
-/// prints the result of a single command execution to stdout and stderr
-fn print_result(
-    call_result: &subshell::CallResult,
-    is_failed: bool,
-    show: Show,
+/// Stream a single array without retaining the output of completed commands.
+fn write_json<W: Write, I: Iterator<Item = Result<subshell::CallResult, subshell::RunError>>>(
+    mut writer: W,
+    results: I,
     stderr_to_stdout: bool,
-) {
+) -> io::Result<()> {
+    let entries = results.map(|result| match result {
+        Ok(mut call) => {
+            if stderr_to_stdout {
+                call.output.stdout.append(&mut call.output.stderr);
+            }
+            let exit_code = call.output.status.code();
+            let error = match exit_code {
+                _ if call.error_from_output => {
+                    Some("Command produced output with --error-on-output enabled.".to_owned())
+                }
+                Some(0) => None,
+                Some(code) => Some(format!("Command exited with code {code}.")),
+                None => Some(format!("Command terminated by {}.", call.output.status)),
+            };
+            json!({
+                "name": call.name,
+                "command_line": call.command_line,
+                "exit_code": exit_code.unwrap_or(1),
+                "error": error,
+                "stdout": String::from_utf8_lossy(&call.output.stdout),
+                "stderr": String::from_utf8_lossy(&call.output.stderr),
+            })
+        }
+        Err(err) => json!({
+            "name": err.name,
+            "command_line": err.command_line,
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "",
+            "error": err.error.to_string(),
+        }),
+    });
+    serde_json::Serializer::new(&mut writer).collect_seq(entries)?;
+    writeln!(writer)
+}
+
+/// prints the result of a single command execution to stdout and stderr
+fn print_result(call_result: &subshell::CallResult, show: Show, stderr_to_stdout: bool) {
     let mut stdout = io::stdout();
     let mut stderr = io::stderr();
+    let is_failed = call_result.conc_exit_code != 0;
 
     // print command name
     if show.display_name() {

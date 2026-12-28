@@ -12,6 +12,13 @@ pub enum Show {
 
     /// Display only the names and output of failed commands.
     Failed,
+
+    /// Write a JSON array of command results to stdout in completion order.
+    /// Each result includes `name`, `command_line`, `exit_code`, `error`, `stdout`,
+    /// and `stderr`. The `error` field is `null` on success and a message on failure.
+    /// [`RunArgs::error_on_output`](crate::RunArgs::error_on_output) can cause a
+    /// failure without changing the command's reported `exit_code`.
+    Json,
 }
 
 impl Show {
@@ -20,7 +27,7 @@ impl Show {
     pub(crate) fn display_name(self) -> bool {
         match self {
             Show::Verbose | Show::Output | Show::Names => true,
-            Show::Failed => false,
+            Show::Failed | Show::Json => false,
         }
     }
 
@@ -29,7 +36,7 @@ impl Show {
     pub(crate) fn display_command(self) -> bool {
         match self {
             Show::Verbose => true,
-            Show::Output | Show::Names | Show::Failed => false,
+            Show::Output | Show::Names | Show::Failed | Show::Json => false,
         }
     }
 
@@ -38,7 +45,7 @@ impl Show {
     pub(crate) fn display_success(self) -> bool {
         match self {
             Show::Verbose | Show::Output => true,
-            Show::Names | Show::Failed => false,
+            Show::Names | Show::Failed | Show::Json => false,
         }
     }
 }

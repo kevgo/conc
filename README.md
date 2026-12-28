@@ -46,7 +46,7 @@ falling back to `cmd.exe`.
 When running linters, tests, or compilers,
 you often only care whether everything passed and want detailed output only
 for problems.
-The `--show` flag controls how much output _conc_ prints:
+Use `--show` to choose how _conc_ displays command results.
 
 - `--show=verbose` prints the name, command line,
   and output of every command after it finishes
@@ -55,12 +55,36 @@ The `--show` flag controls how much output _conc_ prints:
 - `--show=names` prints the name of every command after it finishes,
   and only the output of failed commands
 - `--show=failed` prints only the name and output of failed commands
+- `--show=json` prints all command results as a JSON array on STDOUT
 
 Flags for _conc_ must appear before the first command to execute:
 
 ```bash
 conc --show=failed "echo one" "echo two"
 ```
+
+## JSON output
+
+`conc --show=json "echo one"` produces the following output on Unix,
+formatted here for readability.
+
+```json
+[
+  {
+    "name": "echo one",
+    "command_line": "sh -c 'echo one'",
+    "exit_code": 0,
+    "error": null,
+    "stdout": "one\n",
+    "stderr": ""
+  }
+]
+```
+
+Results appear in completion order.
+Invalid UTF-8 in the output is replaced with `�`.
+Success happens if `error` is `null`.
+`exit_code` reports the command's exit code, or 1 if no exit code was available.
 
 ## output redirection
 
@@ -119,6 +143,8 @@ All commands run, even if an earlier one fails.
 _Conc_ still filters their output and returns the highest exit code.
 
 ## API
+
+To select JSON output in Rust, set `show: conc::Show::Json` in `conc::RunArgs`.
 
 For details on how to use `conc` programmatically from Rust see the
 [documentation](https://docs.rs/concurrent_shell_commands/latest/conc/).
