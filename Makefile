@@ -18,6 +18,9 @@ TAPLO        = $(RTA) taplo
 build:  # builds the codebase
 	cargo build
 
+contest: ${RTA}  # runs contest
+	$(RTA) contest
+
 cuke: build  # runs all end-to-end tests
 	cargo test --test=cucumber
 
