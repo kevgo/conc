@@ -13,11 +13,7 @@ pub enum Show {
     /// Display only the names and output of failed commands.
     Failed,
 
-    /// Write a JSON array of command results to stdout in completion order.
-    /// Each result includes `name`, `command_line`, `exit_code`, `error`, `stdout`,
-    /// and `stderr`. The `error` field is `null` on success and a message on failure.
-    /// [`RunArgs::error_on_output`](crate::RunArgs::error_on_output) can cause a
-    /// failure without changing the command's reported `exit_code`.
+    /// Output JSON.
     Json,
 }
 

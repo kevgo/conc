@@ -1,10 +1,9 @@
 use super::Show;
-use crate::Executable;
 use crate::library::subshell;
+use crate::{Executable, JsonCommandResult};
 use colored::Colorize;
 use nonempty::NonEmpty;
 use serde::Serializer;
-use serde_json::json;
 use std::fmt::Debug;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -133,23 +132,23 @@ fn write_json<W: Write, I: Iterator<Item = Result<subshell::CallResult, subshell
                 Some(code) => Some(format!("Command exited with code {code}.")),
                 None => Some(format!("Command terminated by {}.", call.output.status)),
             };
-            json!({
-                "name": call.name,
-                "command_line": call.command_line,
-                "exit_code": exit_code.unwrap_or(1),
-                "error": error,
-                "stdout": String::from_utf8_lossy(&call.output.stdout),
-                "stderr": String::from_utf8_lossy(&call.output.stderr),
-            })
+            JsonCommandResult {
+                command_line: call.command_line,
+                error,
+                exit_code: exit_code.unwrap_or(1),
+                name: call.name,
+                stderr: String::from_utf8_lossy(&call.output.stderr).into_owned(),
+                stdout: String::from_utf8_lossy(&call.output.stdout).into_owned(),
+            }
         }
-        Err(err) => json!({
-            "name": err.name,
-            "command_line": err.command_line,
-            "exit_code": 1,
-            "stdout": "",
-            "stderr": "",
-            "error": err.error.to_string(),
-        }),
+        Err(err) => JsonCommandResult {
+            command_line: err.command_line,
+            error: Some(err.error.to_string()),
+            exit_code: 1,
+            name: err.name,
+            stderr: String::new(),
+            stdout: String::new(),
+        },
     });
     serde_json::Serializer::new(&mut writer).collect_seq(entries)?;
     writeln!(writer)

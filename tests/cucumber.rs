@@ -1,7 +1,7 @@
 #![allow(clippy::panic)]
+use conc::JsonCommandResult;
 use cucumber::gherkin::Step;
 use cucumber::{World as _, given, then, when};
-use serde_json::Value;
 use std::collections::HashMap;
 use tokio::process::Command;
 
@@ -62,21 +62,20 @@ fn stdout_contains(world: &mut World, step: &Step) {
 fn stdout_is_json(world: &mut World, step: &Step) {
     let output = world.output.as_ref().unwrap();
     world.stdout_checked = true;
-    let mut have: Vec<Value> = serde_json::from_slice(&output.stdout).unwrap();
-    let mut want: Vec<Value> = serde_json::from_str(step.docstring().unwrap()).unwrap();
+    let mut have: Vec<JsonCommandResult> = serde_json::from_slice(&output.stdout).unwrap();
+    let mut want: Vec<JsonCommandResult> = serde_json::from_str(step.docstring().unwrap()).unwrap();
     if step.value.contains("in any order") {
         for results in [&mut have, &mut want] {
-            results.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+            results.sort_by(|a, b| a.name.cmp(&b.name));
         }
     }
     for (result, expected) in have.iter_mut().zip(&want) {
         // The Windows shell may be installed under a machine-specific path.
-        let command_line = result["command_line"].as_str().unwrap();
-        let (_, args) = command_line.split_once(SHELL).unwrap();
-        result["command_line"] = format!("{{shell}}{args}").into();
-        if expected["error"] == "{error}" {
-            assert_ne!(result["error"].as_str().unwrap(), "");
-            result["error"] = "{error}".into();
+        let (_, args) = result.command_line.split_once(SHELL).unwrap();
+        result.command_line = format!("{{shell}}{args}");
+        if expected.error.as_deref() == Some("{error}") {
+            assert!(result.error.as_ref().is_some_and(|error| !error.is_empty()));
+            result.error.clone_from(&expected.error);
         }
     }
     pretty::assert_eq!(have, want);
