@@ -78,3 +78,24 @@ Feature: display command results as JSON
       """
     And STDERR is empty
     And the exit code is 0
+
+  Scenario: redirect STDERR to STDOUT for a failing command
+    When I run
+      """
+      conc --show=json --stderr-to-stdout 'printf out; printf err >&2; exit 2'
+      """
+    Then STDOUT is JSON
+      """
+      [
+        {
+          "name": "printf out; printf err >&2; exit 2",
+          "command_line": "{shell} 'printf out; printf err >&2; exit 2'",
+          "exit_code": 2,
+          "error": "Command exited with code 2.",
+          "stdout": "outerr",
+          "stderr": ""
+        }
+      ]
+      """
+    And STDERR is empty
+    And the exit code is 2

@@ -1,4 +1,5 @@
 mod domain;
+mod formatter;
 mod run;
 mod show;
 mod subshell;

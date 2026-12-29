@@ -83,3 +83,16 @@ Feature: run multiple commands concurrently
       """
     Then the output is empty
     And the exit code is 0
+
+  Scenario: --show=failed with a mix of successful and failed commands
+    When I run
+      """
+      conc --show=failed --stderr-to-stdout 'echo hidden' 'printf out; printf err >&2; exit 2'
+      """
+    Then STDOUT contains:
+      """
+      out
+      err
+      """
+    And STDERR is empty
+    And the exit code is 2
