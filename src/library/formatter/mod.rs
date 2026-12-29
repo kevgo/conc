@@ -20,7 +20,7 @@ pub(super) trait Formatter {
         text::print_error(&error);
     }
 
-    /// Emit any buffered results, even when no commands ran.
+    /// called when all tasks have executed
     fn all_finished(self: Box<Self>) -> Result<(), String> {
         Ok(())
     }
