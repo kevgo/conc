@@ -1,35 +1,5 @@
 Feature: display command results as JSON
 
-  Scenario: concurrent commands preserve both streams and escape special characters
-    Given the environment variable MESSAGE is '"one"\n\\two'
-    When I run
-      """
-      conc --show=json 'printf $MESSAGE' 'echo out; echo error >&2; exit 7'
-      """
-    Then STDOUT is JSON in any order:
-      """
-      [
-        {
-          "name": "printf $MESSAGE",
-          "command_line": "{shell} 'printf $MESSAGE'",
-          "exit_code": 0,
-          "error": null,
-          "stdout": "\"one\"\n\\two",
-          "stderr": ""
-        },
-        {
-          "name": "echo out; echo error >&2; exit 7",
-          "command_line": "{shell} 'echo out; echo error >&2; exit 7'",
-          "exit_code": 7,
-          "error": "Command exited with code 7.",
-          "stdout": "out\n",
-          "stderr": "error\n"
-        }
-      ]
-      """
-    And STDERR is empty
-    And the exit code is 7
-
   Scenario: --error-on-output reports either stream and preserves command exit codes
     When I run
       """

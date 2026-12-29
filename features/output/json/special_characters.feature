@@ -1,4 +1,4 @@
-Feature: JSON output preserves newlines
+Feature: JSON output preserves special characters
 
   Scenario: applications emit newlines
     When I run
@@ -30,7 +30,7 @@ Feature: JSON output preserves newlines
     And the exit code is 0
 
   Scenario: application calls contain newlines
-    Given the environment variable MESSAGE is '"one"\n\\two'
+    Given the environment variable MESSAGE is 'one\ntwo'
     When I run
       """
       conc --show=json 'printf $MESSAGE'
@@ -43,7 +43,29 @@ Feature: JSON output preserves newlines
           "command_line": "{shell} 'printf $MESSAGE'",
           "exit_code": 0,
           "error": null,
-          "stdout": "\"one\"\n\\two",
+          "stdout": "one\ntwo",
+          "stderr": ""
+        }
+      ]
+      """
+    And STDERR is empty
+    And the exit code is 0
+
+  Scenario: application calls contain newlines
+    Given the environment variable MESSAGE is '"one"\\two'
+    When I run
+      """
+      conc --show=json 'printf $MESSAGE'
+      """
+    Then STDOUT is JSON in any order:
+      """
+      [
+        {
+          "name": "printf $MESSAGE",
+          "command_line": "{shell} 'printf $MESSAGE'",
+          "exit_code": 0,
+          "error": null,
+          "stdout": "\"one\"\\two",
           "stderr": ""
         }
       ]
