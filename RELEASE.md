@@ -1,6 +1,7 @@
 # Making a release
 
-- update dependencies
+- `make update`
+  - if needed: `cargo install cargo-audit --locked`
 
 - in a branch:
   - update [CHANGELOG.md](CHANGELOG.md)

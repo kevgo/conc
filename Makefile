@@ -79,6 +79,7 @@ update:  # updates the dependencies
 	cargo machete
 	cargo upgrade
 	cargo update
+	cargo audit
 	${RTA} --update
 
 # --- HELPER TARGETS --------------------------------------------------------------------------------------------------------------------------------
