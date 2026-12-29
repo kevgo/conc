@@ -1,5 +1,6 @@
-use super::text::{call_or_print_error, print_name, print_output};
+use super::text::{print_name, print_output};
 use super::{Formatter, TaskResult};
+use colored::Colorize;
 use std::io::{self, Write};
 
 pub(super) struct Names {
@@ -8,14 +9,17 @@ pub(super) struct Names {
 
 impl Formatter for Names {
     fn task_finished(&mut self, result: TaskResult) {
-        let Some(call) = call_or_print_error(result) else {
-            return;
-        };
-        if call.conc_exit_code == 0 {
-            let _ = writeln!(io::stdout(), "{}", call.name);
-        } else {
-            print_name(&call);
-            print_output(&call, self.stderr_to_stdout);
+        match result {
+            Ok(call) if call.conc_exit_code == 0 => {
+                let _ = writeln!(io::stdout(), "{}", call.name);
+            }
+            Ok(call) => {
+                print_name(&call);
+                print_output(&call, self.stderr_to_stdout);
+            }
+            Err(err) => {
+                let _ = writeln!(io::stdout(), "{}", err.to_string().red());
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
-use super::text::{call_or_print_error, print_output};
+use super::text::print_output;
 use super::{Formatter, TaskResult};
+use colored::Colorize;
+use std::io::{self, Write};
 
 pub(super) struct Failed {
     pub stderr_to_stdout: bool,
@@ -7,11 +9,12 @@ pub(super) struct Failed {
 
 impl Formatter for Failed {
     fn task_finished(&mut self, result: TaskResult) {
-        let Some(call) = call_or_print_error(result) else {
-            return;
-        };
-        if call.conc_exit_code != 0 {
-            print_output(&call, self.stderr_to_stdout);
+        match result {
+            Ok(call) if call.conc_exit_code != 0 => print_output(&call, self.stderr_to_stdout),
+            Ok(_) => {}
+            Err(err) => {
+                let _ = writeln!(io::stdout(), "{}", err.to_string().red());
+            }
         }
     }
 }

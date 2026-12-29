@@ -1,17 +1,6 @@
-use super::{CallResult, TaskResult};
+use super::CallResult;
 use colored::Colorize;
 use std::io::{self, Write};
-
-/// All text modes report a command that could not be started the same way.
-pub(super) fn call_or_print_error(result: TaskResult) -> Option<CallResult> {
-    match result {
-        Ok(call) => Some(call),
-        Err(err) => {
-            let _ = writeln!(io::stdout(), "{}", err.to_string().red());
-            None
-        }
-    }
-}
 
 pub(super) fn print_name(call: &CallResult) {
     let mut name = call.name.bold();
