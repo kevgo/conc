@@ -7,6 +7,6 @@ Feature: display the version
       """
     Then STDOUT contains:
       """
-      conc 0.12.1
+      conc 0.12.2
       """
     And the exit code is 0
