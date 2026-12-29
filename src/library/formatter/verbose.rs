@@ -1,5 +1,5 @@
-use super::text::{print_name, print_output};
 use super::{CallResult, Formatter};
+use super::{print_name, print_output};
 use std::io::{self, Write};
 
 pub(super) struct Verbose {

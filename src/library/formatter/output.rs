@@ -1,4 +1,4 @@
-use crate::library::formatter::text::{print_name, print_output};
+use crate::library::formatter::{print_name, print_output};
 
 use super::{CallResult, Formatter};
 

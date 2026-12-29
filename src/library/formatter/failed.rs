@@ -1,4 +1,4 @@
-use super::text::print_output;
+use super::print_output;
 use super::{CallResult, Formatter};
 
 pub(super) struct Failed {
