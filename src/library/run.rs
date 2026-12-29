@@ -121,20 +121,20 @@ fn write_json<W: Write, I: Iterator<Item = Result<subshell::CallResult, subshell
     let entries = results.map(|result| match result {
         Ok(call) => {
             let CallResult {
-                mut output,
+                output:
+                    Output {
+                        mut stdout,
+                        mut stderr,
+                        status,
+                    },
                 name,
                 command_line,
                 conc_exit_code: _,
                 error_from_output,
             } = call;
             if stderr_to_stdout {
-                output.stdout.append(&mut output.stderr);
+                stdout.append(&mut stderr);
             }
-            let Output {
-                stdout,
-                stderr,
-                status,
-            } = output;
             let exit_code = status.code();
             let error = match exit_code {
                 _ if error_from_output => {
