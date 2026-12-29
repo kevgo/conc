@@ -27,6 +27,9 @@ cuke: build  # runs all end-to-end tests
 cukethis: build  # runs only end-to-end tests with a @this tag
 	cargo test --test cucumber -- -t @this
 
+cukewin: build  # runs all end-to-end tests without the @unix tag
+	cargo test --test cucumber -- -t 'not @unix'
+
 fix: ${RTA}  # auto-corrects issues
 	cargo +nightly fix --allow-dirty
 	cargo clippy --fix --allow-dirty
@@ -61,6 +64,8 @@ setup: ${RTA}  # install development dependencies on this computer
 	${NPM} ci
 
 test: fix unit lint cuke  # runs all tests
+
+testwin: fix unit lint cukewin  # runs all tests on Windows
 
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!target' | grep -v Makefile
