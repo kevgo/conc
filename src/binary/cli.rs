@@ -142,12 +142,13 @@ mod tests {
         #[test]
         fn show_json() {
             let give = vec![S("--show=json"), S("echo hello")].into_iter();
+            let have = parse(give).unwrap();
             assert!(matches!(
-                parse(give),
-                Ok(Command::Run(RunArgs {
+                have,
+                Command::Run(RunArgs {
                     show: Show::Json,
                     ..
-                }))
+                })
             ));
         }
 
