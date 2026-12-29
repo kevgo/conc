@@ -1,5 +1,9 @@
 # conc changelog
 
+## 0.12.1
+
+- update dependencies
+
 ## 0.12.0
 
 - JSON output
