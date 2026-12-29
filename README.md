@@ -55,7 +55,7 @@ Use `--show` to choose how _conc_ displays output.
 - `--show=names` prints the name of every command after it finishes,
   and only the output of failed commands
 - `--show=failed` prints only the name and output of failed commands
-- `--show=json` prints all command results as a JSON array on STDOUT
+- `--show=json` prints JSON
 
 Flags for _conc_ must appear before the first command to execute:
 
