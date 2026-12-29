@@ -1,11 +1,11 @@
 # Making a release
 
-- update dependencies
+- `make update`
+  - if needed: `cargo install cargo-audit --locked`
+
 - in a branch:
   - update [CHANGELOG.md](CHANGELOG.md)
   - update all occurrences of `0.12.0`
-  - run `cargo audit`
-    - if needed: `cargo install cargo-audit --locked`
   - ship into `main`
 
 - create a new tag:
