@@ -1,12 +1,12 @@
 use super::Show;
-use crate::library::subshell;
+use crate::library::subshell::{self, CallResult};
 use crate::{Executable, JsonCommandResult};
 use colored::Colorize;
 use nonempty::NonEmpty;
 use serde::Serializer;
 use std::fmt::Debug;
 use std::io::{self, Write};
-use std::process::ExitCode;
+use std::process::{ExitCode, Output};
 use std::sync::mpsc;
 use std::thread;
 
@@ -119,26 +119,38 @@ fn write_json<W: Write, I: Iterator<Item = Result<subshell::CallResult, subshell
     stderr_to_stdout: bool,
 ) -> io::Result<()> {
     let entries = results.map(|result| match result {
-        Ok(mut call) => {
+        Ok(call) => {
+            let CallResult {
+                mut output,
+                name,
+                command_line,
+                conc_exit_code: _,
+                error_from_output,
+            } = call;
             if stderr_to_stdout {
-                call.output.stdout.append(&mut call.output.stderr);
+                output.stdout.append(&mut output.stderr);
             }
-            let exit_code = call.output.status.code();
+            let Output {
+                stdout,
+                stderr,
+                status,
+            } = output;
+            let exit_code = status.code();
             let error = match exit_code {
-                _ if call.error_from_output => {
+                _ if error_from_output => {
                     Some("Command produced output with --error-on-output enabled.".to_owned())
                 }
                 Some(0) => None,
                 Some(code) => Some(format!("Command exited with code {code}.")),
-                None => Some(format!("Command terminated by {}.", call.output.status)),
+                None => Some(format!("Command terminated by {status}.")),
             };
             JsonCommandResult {
-                command_line: call.command_line,
+                command_line,
                 error,
                 exit_code: exit_code.unwrap_or(1),
-                name: call.name,
-                stderr: String::from_utf8_lossy(&call.output.stderr).into_owned(),
-                stdout: String::from_utf8_lossy(&call.output.stdout).into_owned(),
+                name,
+                stderr: String::from_utf8_lossy(&stderr).into_owned(),
+                stdout: String::from_utf8_lossy(&stdout).into_owned(),
             }
         }
         Err(err) => JsonCommandResult {
