@@ -83,8 +83,17 @@ pub fn run(args: RunArgs) -> ExitCode {
     let mut formatter = formatter::new(args.show, args.stderr_to_stdout);
     let mut exit_code = 0;
     for result in receive {
-        exit_code = exit_code.max(result.as_ref().map_or(1, |call| call.conc_exit_code));
-        formatter.task_finished(result);
+        match result {
+            Ok(call) if call.succeeded() => formatter.command_succeeded(call),
+            Ok(call) => {
+                exit_code = exit_code.max(call.conc_exit_code);
+                formatter.command_failed(call);
+            }
+            Err(error) => {
+                exit_code = exit_code.max(1);
+                formatter.command_launch_failed(error);
+            }
+        }
     }
     if let Err(err) = formatter.all_finished() {
         eprintln!("{err}");

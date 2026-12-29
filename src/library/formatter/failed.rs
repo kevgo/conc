@@ -1,16 +1,14 @@
-use super::text::{print_error, print_output};
-use super::{Formatter, TaskResult};
+use super::text::print_output;
+use super::{CallResult, Formatter};
 
 pub(super) struct Failed {
     pub stderr_to_stdout: bool,
 }
 
 impl Formatter for Failed {
-    fn task_finished(&mut self, result: TaskResult) {
-        match result {
-            Ok(call) if call.conc_exit_code != 0 => print_output(&call, self.stderr_to_stdout),
-            Ok(_) => {}
-            Err(err) => print_error(&err),
-        }
+    fn command_succeeded(&mut self, _call: CallResult) {}
+
+    fn command_failed(&mut self, call: CallResult) {
+        print_output(&call, self.stderr_to_stdout);
     }
 }

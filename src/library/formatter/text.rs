@@ -1,14 +1,14 @@
-use super::{CallResult, RunError};
+use super::{CallResult, LaunchError};
 use colored::Colorize;
 use std::io::{self, Write};
 
-pub(super) fn print_error(err: &RunError) {
+pub(super) fn print_error(err: &LaunchError) {
     let _ = writeln!(io::stdout(), "{}", err.to_string().red());
 }
 
 pub(super) fn print_name(call: &CallResult) {
     let mut name = call.name.bold();
-    if call.conc_exit_code != 0 {
+    if !call.succeeded() {
         name = name.red();
     }
     let _ = writeln!(io::stdout(), "{name}");

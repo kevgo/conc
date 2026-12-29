@@ -1,18 +1,19 @@
-use super::text::{print_error, print_name, print_output};
-use super::{Formatter, TaskResult};
+use crate::library::formatter::text::{print_name, print_output};
+
+use super::{CallResult, Formatter};
 
 pub(super) struct Output {
     pub stderr_to_stdout: bool,
 }
 
 impl Formatter for Output {
-    fn task_finished(&mut self, result: TaskResult) {
-        match result {
-            Ok(call) => {
-                print_name(&call);
-                print_output(&call, self.stderr_to_stdout);
-            }
-            Err(err) => print_error(&err),
-        }
+    fn command_succeeded(&mut self, call: CallResult) {
+        print_name(&call);
+        print_output(&call, self.stderr_to_stdout);
+    }
+
+    fn command_failed(&mut self, call: CallResult) {
+        print_name(&call);
+        print_output(&call, self.stderr_to_stdout);
     }
 }

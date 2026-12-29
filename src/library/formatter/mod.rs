@@ -6,13 +6,19 @@ mod text;
 mod verbose;
 
 use super::Show;
-use super::subshell::{CallResult, RunError};
-
-type TaskResult = Result<CallResult, RunError>;
+use super::subshell::{CallResult, LaunchError};
 
 pub(super) trait Formatter {
-    /// Called once per command in completion order, including failed launches.
-    fn task_finished(&mut self, result: TaskResult);
+    /// called when the command succeeds under conc's exit rules
+    fn command_succeeded(&mut self, call: CallResult);
+
+    /// called when the command ran but failed under conc's exit rules
+    fn command_failed(&mut self, call: CallResult);
+
+    /// called when the command could not be started
+    fn command_launch_failed(&mut self, error: LaunchError) {
+        text::print_error(&error);
+    }
 
     /// Emit any buffered results, even when no commands ran.
     fn all_finished(self: Box<Self>) -> Result<(), String> {

@@ -1,6 +1,6 @@
 use std::io;
 
-pub struct RunError {
+pub struct LaunchError {
     /// display version of the command that failed to execute
     pub name: String,
     /// the full command line that failed to execute
@@ -9,7 +9,7 @@ pub struct RunError {
     pub error: io::Error,
 }
 
-impl std::fmt::Display for RunError {
+impl std::fmt::Display for LaunchError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Cannot execute '{}': {}", self.name, self.error)
     }

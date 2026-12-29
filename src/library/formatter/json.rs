@@ -1,4 +1,4 @@
-use super::{CallResult, Formatter, TaskResult};
+use super::{CallResult, Formatter, LaunchError};
 use crate::JsonCommandResult;
 use std::io::{self, Write};
 use std::process::Output;
@@ -51,17 +51,22 @@ impl Json {
 }
 
 impl Formatter for Json {
-    fn task_finished(&mut self, result: TaskResult) {
-        self.results.push(match result {
-            Ok(call) => self.command_result(call),
-            Err(err) => JsonCommandResult {
-                command_line: err.command_line,
-                error: Some(err.error.to_string()),
-                exit_code: 1,
-                name: err.name,
-                stderr: String::new(),
-                stdout: String::new(),
-            },
+    fn command_succeeded(&mut self, call: CallResult) {
+        self.results.push(self.command_result(call));
+    }
+
+    fn command_failed(&mut self, call: CallResult) {
+        self.results.push(self.command_result(call));
+    }
+
+    fn command_launch_failed(&mut self, error: LaunchError) {
+        self.results.push(JsonCommandResult {
+            command_line: error.command_line,
+            error: Some(error.error.to_string()),
+            exit_code: 1,
+            name: error.name,
+            stderr: String::new(),
+            stdout: String::new(),
         });
     }
 

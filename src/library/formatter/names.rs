@@ -1,5 +1,6 @@
-use super::text::{print_error, print_name, print_output};
-use super::{Formatter, TaskResult};
+use crate::library::formatter::text::{print_name, print_output};
+
+use super::{CallResult, Formatter};
 use std::io::{self, Write};
 
 pub(super) struct Names {
@@ -7,16 +8,12 @@ pub(super) struct Names {
 }
 
 impl Formatter for Names {
-    fn task_finished(&mut self, result: TaskResult) {
-        match result {
-            Ok(call) if call.conc_exit_code == 0 => {
-                let _ = writeln!(io::stdout(), "{}", call.name);
-            }
-            Ok(call) => {
-                print_name(&call);
-                print_output(&call, self.stderr_to_stdout);
-            }
-            Err(err) => print_error(&err),
-        }
+    fn command_succeeded(&mut self, call: CallResult) {
+        let _ = writeln!(io::stdout(), "{}", call.name);
+    }
+
+    fn command_failed(&mut self, call: CallResult) {
+        print_name(&call);
+        print_output(&call, self.stderr_to_stdout);
     }
 }
