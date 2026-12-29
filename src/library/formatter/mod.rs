@@ -2,7 +2,6 @@ mod failed;
 mod json;
 mod names;
 mod output;
-mod text;
 mod verbose;
 
 use super::Show;
