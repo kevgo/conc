@@ -92,18 +92,21 @@ pub fn run(args: RunArgs) -> ExitCode {
     let mut results = receive.into_iter().inspect(|result| {
         exit_code = exit_code.max(result.as_ref().map_or(1, |call| call.conc_exit_code));
     });
-    if args.show == Show::Json {
-        if let Err(err) = write_json(io::stdout().lock(), &mut results, args.stderr_to_stdout) {
-            // Still wait for all commands if the output stream closes early.
-            results.for_each(drop);
-            eprintln!("Cannot write JSON: {err}");
-            exit_code = exit_code.max(1);
+    match args.show {
+        Show::Json => {
+            if let Err(err) = write_json(io::stdout().lock(), &mut results, args.stderr_to_stdout) {
+                // Still wait for all commands if the output stream closes early.
+                results.for_each(drop);
+                eprintln!("Cannot write JSON: {err}");
+                exit_code = exit_code.max(1);
+            }
         }
-    } else {
-        for result in results {
-            match result {
-                Ok(call) => print_result(&call, args.show, args.stderr_to_stdout),
-                Err(err) => println!("{}", err.to_string().red()),
+        Show::Failed | Show::Names | Show::Output | Show::Verbose => {
+            for result in results {
+                match result {
+                    Ok(call) => print_result(&call, args.show, args.stderr_to_stdout),
+                    Err(err) => println!("{}", err.to_string().red()),
+                }
             }
         }
     }
