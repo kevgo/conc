@@ -13,6 +13,6 @@ pub enum Show {
     /// Display only the name and output of failed commands.
     Failed,
 
-    /// Output JSON.
+    /// Print all output in JSON.
     Json,
 }
