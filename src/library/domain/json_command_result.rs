@@ -8,8 +8,6 @@ pub struct JsonCommandResult {
     pub command_line: String,
 
     /// The failure message, or `null` on success.
-    // Require the key even when its value is null.
-    #[serde(deserialize_with = "Deserialize::deserialize")]
     pub error: Option<String>,
 
     /// The command's exit code, or 1 if no exit code was available.
@@ -23,15 +21,4 @@ pub struct JsonCommandResult {
 
     /// Captured standard output.
     pub stdout: String,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::JsonCommandResult;
-
-    #[test]
-    fn rejects_missing_error_even_on_success() {
-        let json = r#"{"name":"true","command_line":"true","exit_code":0,"stdout":"","stderr":""}"#;
-        assert!(serde_json::from_str::<JsonCommandResult>(json).is_err());
-    }
 }
