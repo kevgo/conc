@@ -5,7 +5,7 @@ Feature: JSON output preserves special characters
       """
       conc --show=json 'printf one' 'echo two'
       """
-    Then STDOUT is JSON in any order:
+    Then STDOUT is JSON in any order
       """
       [
         {
@@ -35,7 +35,7 @@ Feature: JSON output preserves special characters
       """
       conc --show=json 'printf $MESSAGE'
       """
-    Then STDOUT is JSON in any order:
+    Then STDOUT is JSON in any order
       """
       [
         {
@@ -57,7 +57,7 @@ Feature: JSON output preserves special characters
       """
       conc --show=json 'printf $MESSAGE'
       """
-    Then STDOUT is JSON in any order:
+    Then STDOUT is JSON in any order
       """
       [
         {

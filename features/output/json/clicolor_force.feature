@@ -6,7 +6,7 @@ Feature: JSON output never outputs ANSI colors
       """
       conc --show=json 'echo one'
       """
-    Then STDOUT is JSON:
+    Then STDOUT is JSON
       """
       [
         {

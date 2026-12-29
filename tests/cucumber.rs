@@ -57,8 +57,8 @@ fn stdout_contains(world: &mut World, step: &Step) {
     world.want_stdout.push(want_block.to_owned());
 }
 
-#[then("STDOUT is JSON:")]
-#[then("STDOUT is JSON in any order:")]
+#[then("STDOUT is JSON")]
+#[then("STDOUT is JSON in any order")]
 fn stdout_is_json(world: &mut World, step: &Step) {
     let output = world.output.as_ref().unwrap();
     world.stdout_checked = true;

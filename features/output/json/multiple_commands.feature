@@ -5,7 +5,7 @@ Feature: display command results as JSON
       """
       conc --show=json
       """
-    Then STDOUT is JSON:
+    Then STDOUT is JSON
       """
       []
       """
@@ -17,7 +17,7 @@ Feature: display command results as JSON
       """
       conc --show=json 'echo one' 'echo two' 'echo three'
       """
-    Then STDOUT is JSON in any order:
+    Then STDOUT is JSON in any order
       """
       [
         {

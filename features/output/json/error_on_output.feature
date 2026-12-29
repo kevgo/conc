@@ -5,7 +5,7 @@ Feature: JSON output handles error-on-output
       """
       conc --show=json --error-on-output 'echo out'
       """
-    Then STDOUT is JSON:
+    Then STDOUT is JSON
       """
       [
         {
@@ -26,7 +26,7 @@ Feature: JSON output handles error-on-output
       """
       conc --show=json --error-on-output 'echo out >&2'
       """
-    Then STDOUT is JSON:
+    Then STDOUT is JSON
       """
       [
         {

@@ -7,7 +7,7 @@ Feature: display command results as JSON
       """
       conc --show=json 'echo one'
       """
-    Then STDOUT is JSON:
+    Then STDOUT is JSON
       """
       [
         {
