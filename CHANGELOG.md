@@ -1,5 +1,9 @@
 # conc changelog
 
+## 0.12.0
+
+- JSON output
+
 ## 0.11.0
 
 New API based on the `nonempty` crate
