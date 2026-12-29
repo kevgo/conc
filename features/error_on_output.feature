@@ -12,7 +12,7 @@ Feature: error on output
       """
     And the exit code is 0
 
-  Scenario: enabled, with output
+  Scenario: enabled, with STDOUT
     When I run
       """
       conc --error-on-output 'echo one'
@@ -20,6 +20,21 @@ Feature: error on output
     Then STDOUT contains:
       """
       echo one
+      one
+      """
+    And the exit code is 1
+
+  Scenario: enabled, with STDERR
+    When I run
+      """
+      conc --error-on-output 'echo one >&2'
+      """
+    Then STDOUT contains:
+      """
+      echo one >&2
+      """
+    And STDERR contains:
+      """
       one
       """
     And the exit code is 1
@@ -36,7 +51,7 @@ Feature: error on output
       """
     And the exit code is 0
 
-  Scenario: disabled, with output
+  Scenario: disabled, with STDOUT
     When I run
       """
       conc 'echo one'
@@ -44,6 +59,21 @@ Feature: error on output
     Then STDOUT contains:
       """
       echo one
+      one
+      """
+    And the exit code is 0
+
+  Scenario: disabled, with STDERR
+    When I run
+      """
+      conc 'echo one >&2'
+      """
+    Then STDOUT contains:
+      """
+      echo one >&2
+      """
+    And STDERR contains:
+      """
       one
       """
     And the exit code is 0
