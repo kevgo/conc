@@ -1,6 +1,6 @@
+@unix
 Feature: display command results as JSON
 
-  @unix
   Scenario: the shell cannot be started
     Given the environment variable PATH is ""
     When I run

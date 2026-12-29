@@ -51,7 +51,7 @@ Feature: JSON output preserves special characters
     And STDERR is empty
     And the exit code is 0
 
-  Scenario: application calls contain newlines
+  Scenario: application calls contain other special characters
     Given the environment variable MESSAGE is '"one"\\two'
     When I run
       """
