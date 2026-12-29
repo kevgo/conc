@@ -5,6 +5,7 @@
   - update [CHANGELOG.md](CHANGELOG.md)
   - update all occurrences of `0.12.0`
   - ship into `main`
+
 - create a new tag:
 
   ```bash
@@ -12,6 +13,7 @@
   ```
 
 - the CI server creates the release fully automatically
+
 - publish to crates.io:
 
   ```sh

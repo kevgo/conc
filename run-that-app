@@ -1,8 +1,8 @@
 # more info at https://github.com/kevgo/run-that-app
 
 contest 0.5.0
-dprint 0.64.3
+dprint 0.67.2
 ghokin 3.10.0
 npm 26.13.0
-rumdl 0.3.2
+rumdl 0.4.4
 taplo 0.10.0
