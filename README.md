@@ -46,7 +46,7 @@ falling back to `cmd.exe`.
 When running linters, tests, or compilers,
 you often only care whether everything passed and want detailed output only
 for problems.
-Use `--show` to choose how _conc_ displays command results.
+Use `--show` to choose how _conc_ displays output.
 
 - `--show=verbose` prints the name, command line,
   and output of every command after it finishes
