@@ -63,29 +63,6 @@ Flags for _conc_ must appear before the first command to execute:
 conc --show=failed "echo one" "echo two"
 ```
 
-## JSON output
-
-`conc --show=json "echo one"` produces the following output on Unix,
-formatted here for readability.
-
-```json
-[
-  {
-    "name": "echo one",
-    "command_line": "sh -c 'echo one'",
-    "exit_code": 0,
-    "error": null,
-    "stdout": "one\n",
-    "stderr": ""
-  }
-]
-```
-
-Results appear in completion order.
-Invalid UTF-8 in the output is replaced with `�`.
-Success happens if `error` is `null`.
-`exit_code` reports the command's exit code, or 1 if no exit code was available.
-
 ## output redirection
 
 Use `--stderr-to-stdout` to redirect STDERR to STDOUT.
