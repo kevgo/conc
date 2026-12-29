@@ -121,8 +121,6 @@ _Conc_ still filters their output and returns the highest exit code.
 
 ## API
 
-To select JSON output in Rust, set `show: conc::Show::Json` in `conc::RunArgs`.
-
 For details on how to use `conc` programmatically from Rust see the
 [documentation](https://docs.rs/concurrent_shell_commands/latest/conc/).
 
