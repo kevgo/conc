@@ -1,5 +1,9 @@
 # conc changelog
 
+## 0.12.2
+
+- "--show=failed" now also outputs the failed command line
+
 ## 0.12.1
 
 - update dependencies
