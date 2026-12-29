@@ -28,10 +28,10 @@ pub(super) trait Formatter {
 
 pub(super) fn new(show: Show, stderr_to_stdout: bool) -> Box<dyn Formatter> {
     match show {
-        Show::Verbose => Box::new(verbose::Verbose { stderr_to_stdout }),
-        Show::Output => Box::new(output::Output { stderr_to_stdout }),
-        Show::Names => Box::new(names::Names { stderr_to_stdout }),
         Show::Failed => Box::new(failed::Failed { stderr_to_stdout }),
         Show::Json => Box::new(json::Json::new(stderr_to_stdout)),
+        Show::Names => Box::new(names::Names { stderr_to_stdout }),
+        Show::Output => Box::new(output::Output { stderr_to_stdout }),
+        Show::Verbose => Box::new(verbose::Verbose { stderr_to_stdout }),
     }
 }
