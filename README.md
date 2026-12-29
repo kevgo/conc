@@ -46,7 +46,7 @@ falling back to `cmd.exe`.
 When running linters, tests, or compilers,
 you often only care whether everything passed and want detailed output only
 for problems.
-The `--show` flag controls how much output _conc_ prints:
+Use `--show` to choose how _conc_ displays output.
 
 - `--show=verbose` prints the name, command line,
   and output of every command after it finishes
@@ -55,6 +55,7 @@ The `--show` flag controls how much output _conc_ prints:
 - `--show=names` prints the name of every command after it finishes,
   and only the output of failed commands
 - `--show=failed` prints only the name and output of failed commands
+- `--show=json` prints JSON
 
 Flags for _conc_ must appear before the first command to execute:
 

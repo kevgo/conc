@@ -1,19 +1,28 @@
 #![allow(clippy::panic)]
+use conc::JsonCommandResult;
 use cucumber::gherkin::Step;
 use cucumber::{World as _, given, then, when};
+use std::collections::HashMap;
 use tokio::process::Command;
 
 #[derive(Debug, Default, cucumber::World)]
 struct World {
     workspace: Option<tempfile::TempDir>,
+    env: HashMap<String, String>,
     output: Option<std::process::Output>,
     want_stdout: Vec<String>,
     want_stderr: Vec<String>,
+    stdout_checked: bool,
 }
 
 #[given("I'm in an empty folder")]
 fn in_empty_folder(world: &mut World) {
     world.workspace = Some(tempfile::tempdir().unwrap());
+}
+
+#[given(expr = "the environment variable {word} is {string}")]
+fn set_env(world: &mut World, name: String, value: String) {
+    world.env.insert(name, value);
 }
 
 #[when("I run")]
@@ -27,7 +36,7 @@ async fn i_run(world: &mut World, step: &Step) {
         executable = conc_path.to_string_lossy().to_string();
     }
     let mut command = Command::new(executable);
-    command.args(args);
+    command.args(args).envs(&world.env);
     if let Some(workspace) = &world.workspace {
         command.current_dir(workspace);
     }
@@ -46,6 +55,30 @@ fn the_exit_code_is(world: &mut World, expected: i32) {
 fn stdout_contains(world: &mut World, step: &Step) {
     let want_block = step.docstring().unwrap().trim();
     world.want_stdout.push(want_block.to_owned());
+}
+
+#[then("STDOUT is JSON")]
+#[then("STDOUT is JSON in any order")]
+fn stdout_is_json(world: &mut World, step: &Step) {
+    let output = world.output.as_ref().unwrap();
+    world.stdout_checked = true;
+    let mut have: Vec<JsonCommandResult> = serde_json::from_slice(&output.stdout).unwrap();
+    let mut want: Vec<JsonCommandResult> = serde_json::from_str(step.docstring().unwrap()).unwrap();
+    if step.value.contains("in any order") {
+        for results in [&mut have, &mut want] {
+            results.sort_by(|a, b| a.name.cmp(&b.name));
+        }
+    }
+    for (result, expected) in have.iter_mut().zip(&want) {
+        // The Windows shell may be installed under a machine-specific path.
+        let (_, args) = result.command_line.split_once(SHELL).unwrap();
+        result.command_line = format!("{{shell}}{args}");
+        if expected.error.as_deref() == Some("{error}") {
+            assert!(result.error.as_ref().is_some_and(|error| !error.is_empty()));
+            result.error.clone_from(&expected.error);
+        }
+    }
+    pretty::assert_eq!(have, want);
 }
 
 #[then("STDERR contains:")]
@@ -102,12 +135,16 @@ async fn main() {
                 let Some(output) = world.output.as_ref() else {
                     panic!("No command ran");
                 };
-                let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-                test_helpers::verify_output("stdout", stdout, &world.want_stdout, SHELL);
+                if !world.stdout_checked {
+                    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+                    test_helpers::verify_output("stdout", stdout, &world.want_stdout, SHELL);
+                }
                 let stderr = String::from_utf8_lossy(&output.stderr).to_string();
                 test_helpers::verify_output("stderr", stderr, &world.want_stderr, SHELL);
             })
         })
-        .run_and_exit("features")
+        .filter_run_and_exit("features", |_, _, scenario| {
+            cfg!(unix) || !scenario.tags.iter().any(|tag| tag == "unix")
+        })
         .await;
 }

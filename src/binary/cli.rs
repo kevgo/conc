@@ -39,6 +39,7 @@ pub fn parse<SI: Iterator<Item = String>>(args: SI) -> Result<Command, AppError>
                 "--show=output" | "--show" => show = Show::Output,
                 "--show=names" => show = Show::Names,
                 "--show=failed" => show = Show::Failed,
+                "--show=json" => show = Show::Json,
                 "--show=verbose" => show = Show::Verbose,
                 "--stderr-to-stdout" => stderr_to_stdout = true,
                 "--version" | "-V" => return Ok(Command::Version),
@@ -136,6 +137,19 @@ mod tests {
                 show: Show::Verbose,
             });
             assert_eq!(format!("{have:?}"), format!("{want:?}"));
+        }
+
+        #[test]
+        fn show_json() {
+            let give = vec![S("--show=json"), S("echo hello")].into_iter();
+            let have = parse(give).unwrap();
+            assert!(matches!(
+                have,
+                Command::Run(RunArgs {
+                    show: Show::Json,
+                    ..
+                })
+            ));
         }
 
         #[test]

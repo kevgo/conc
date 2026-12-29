@@ -12,6 +12,9 @@ pub enum Show {
 
     /// Display only the names and output of failed commands.
     Failed,
+
+    /// Output JSON.
+    Json,
 }
 
 impl Show {
@@ -20,7 +23,7 @@ impl Show {
     pub(crate) fn display_name(self) -> bool {
         match self {
             Show::Verbose | Show::Output | Show::Names => true,
-            Show::Failed => false,
+            Show::Failed | Show::Json => false,
         }
     }
 
@@ -29,7 +32,7 @@ impl Show {
     pub(crate) fn display_command(self) -> bool {
         match self {
             Show::Verbose => true,
-            Show::Output | Show::Names | Show::Failed => false,
+            Show::Output | Show::Names | Show::Failed | Show::Json => false,
         }
     }
 
@@ -38,7 +41,7 @@ impl Show {
     pub(crate) fn display_success(self) -> bool {
         match self {
             Show::Verbose | Show::Output => true,
-            Show::Names | Show::Failed => false,
+            Show::Names | Show::Failed | Show::Json => false,
         }
     }
 }

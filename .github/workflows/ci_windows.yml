@@ -21,5 +21,5 @@ jobs:
       - run: choco install unzip -y
       - run: make setup
         shell: bash
-      - run: make test
+      - run: make testwin
         shell: bash
