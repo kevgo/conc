@@ -18,7 +18,7 @@ Feature: display the help text
         --show=verbose      show the full command line and output of all commands
         --show=output       show the name and output of all commands
         --show=names        show the names of all commands
-        --show=failed       show only the output of failed commands
+        --show=failed       show only the name and output of failed commands
         --show=json         output JSON
         --stderr-to-stdout  print stderr of commands to stdout
         --version, -V       show the version

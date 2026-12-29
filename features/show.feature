@@ -91,8 +91,21 @@ Feature: run multiple commands concurrently
       """
     Then STDOUT contains:
       """
+      printf out; printf err >&2; exit 2
       out
       err
       """
     And STDERR is empty
     And the exit code is 2
+
+  Scenario: --show=failed names a command that fails silently
+    When I run
+      """
+      conc --show=failed 'exit 1'
+      """
+    Then STDOUT contains:
+      """
+      exit 1
+      """
+    And STDERR is empty
+    And the exit code is 1

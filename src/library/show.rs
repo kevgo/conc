@@ -10,7 +10,7 @@ pub enum Show {
     /// Display the names of the executed commands and only the output of failed commands.
     Names,
 
-    /// Display only the output of failed commands.
+    /// Display only the name and output of failed commands.
     Failed,
 
     /// Output JSON.
