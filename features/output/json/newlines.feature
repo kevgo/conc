@@ -1,6 +1,6 @@
 Feature: JSON output preserves newlines
 
-  Scenario: preserves newlines in output
+  Scenario: applications emit newlines
     When I run
       """
       conc --show=json 'printf one' 'echo two'
@@ -29,28 +29,21 @@ Feature: JSON output preserves newlines
     And STDERR is empty
     And the exit code is 0
 
-  Scenario: newlines in program arguments
+  Scenario: application calls contain newlines
+    Given the environment variable MESSAGE is '"one"\n\\two'
     When I run
       """
-      conc --show=json 'printf one' 'echo two'
+      conc --show=json 'printf $MESSAGE'
       """
     Then STDOUT is JSON in any order:
       """
       [
         {
-          "name": "echo two",
-          "command_line": "{shell} 'echo two'",
+          "name": "printf $MESSAGE",
+          "command_line": "{shell} 'printf $MESSAGE'",
           "exit_code": 0,
           "error": null,
-          "stdout": "two\n",
-          "stderr": ""
-        },
-        {
-          "name": "printf one",
-          "command_line": "{shell} 'printf one'",
-          "exit_code": 0,
-          "error": null,
-          "stdout": "one",
+          "stdout": "\"one\"\n\\two",
           "stderr": ""
         }
       ]
