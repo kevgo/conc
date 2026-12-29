@@ -1,5 +1,6 @@
 # Making a release
 
+- update dependencies
 - in a branch:
   - update [CHANGELOG.md](CHANGELOG.md)
   - update all occurrences of `0.12.0`
