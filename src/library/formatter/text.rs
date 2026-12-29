@@ -1,6 +1,10 @@
-use super::CallResult;
+use super::{CallResult, RunError};
 use colored::Colorize;
 use std::io::{self, Write};
+
+pub(super) fn print_error(err: &RunError) {
+    let _ = writeln!(io::stdout(), "{}", err.to_string().red());
+}
 
 pub(super) fn print_name(call: &CallResult) {
     let mut name = call.name.bold();
