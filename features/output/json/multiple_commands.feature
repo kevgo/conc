@@ -12,6 +12,35 @@ Feature: display command results as JSON
     And STDERR is empty
     And the exit code is 0
 
+  Scenario: sequential commands retain completion order after a failure
+    When I run
+      """
+      conc --show=json --sequential 'exit 3' 'echo next'
+      """
+    Then STDOUT is JSON
+      """
+      [
+        {
+          "name": "exit 3",
+          "command_line": "{shell} 'exit 3'",
+          "exit_code": 3,
+          "error": "Command exited with code 3.",
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "echo next",
+          "command_line": "{shell} 'echo next'",
+          "exit_code": 0,
+          "error": null,
+          "stdout": "next\n",
+          "stderr": ""
+        }
+      ]
+      """
+    And STDERR is empty
+    And the exit code is 3
+
   Scenario: multiple commands
     When I run
       """
