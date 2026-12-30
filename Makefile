@@ -10,12 +10,7 @@ endif
 
 RTA          = tools/rta@$(RTA_VERSION)$(EXE)
 TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
-DPRINT       = $(RTA) dprint
-GHERKIN_LINT = $(NPM) exec --yes gherkin-lint
-GHOKIN       = $(RTA) ghokin
 NPM          = $(RTA) npm
-RUMDL        = $(RTA) rumdl
-TAPLO        = $(RTA) taplo
 
 build:  # builds the codebase
 	cargo build
