@@ -32,7 +32,7 @@ cukethis: build  # runs only end-to-end tests with a @this tag
 cukewin: build  # runs all end-to-end tests without the @unix tag
 	cargo test --test cucumber -- -t 'not @unix'
 
-fix: ${TRIDENT}  # auto-corrects issues
+fix: ${TRIDENT} ${RTA}  # auto-corrects issues
 	${TRIDENT} fix
 
 help:  # shows all available Make commands
@@ -41,15 +41,8 @@ help:  # shows all available Make commands
 install:  # installs this tool on the local machine
 	cargo install --locked --path .
 
-lint: ${RTA}  # runs all linters
-	cargo clippy -- -Wclippy::pedantic --deny=clippy::unwrap_used --deny=clippy::expect_used --deny=clippy::panic  # lint production code
-	cargo clippy --all-targets --all-features -- --deny=warnings --allow=clippy::unwrap_used # lint all code including test code
-	cargo clippy --test=cucumber --all-features -- --deny=warnings \
-		--allow=clippy::unwrap_used
-	git diff --check
-	${GHERKIN_LINT}
-	$(RUMDL) check
-	# $(TAPLO) check  # current version has a bug with Cargo.toml, see https://github.com/rust-lang/cargo/issues/15030
+lint: ${TRIDENT} ${RTA}  # runs all linters
+	${TRIDENT} lint
 
 ps: fix test  # runs all automations
 
@@ -83,6 +76,7 @@ update:  # updates the dependencies
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
 
 ${TRIDENT}:
 	@rm -f tools/trident*
