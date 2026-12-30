@@ -10,7 +10,6 @@ endif
 
 RTA          = tools/rta@$(RTA_VERSION)$(EXE)
 TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
-NPM          = $(RTA) npm
 
 build:  # builds the codebase
 	cargo build
@@ -46,7 +45,6 @@ setup: ${RTA}  # install development dependencies on this computer
 	rustup component add clippy
 	rustup toolchain add nightly
 	rustup component add rustfmt --toolchain nightly
-	${NPM} ci
 
 test: ${TRIDENT} ${RTA}  # runs all tests
 	${TRIDENT} full
