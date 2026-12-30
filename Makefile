@@ -35,9 +35,6 @@ cukewin: build  # runs all end-to-end tests without the @unix tag
 fix: ${TRIDENT} ${RTA}  # auto-corrects issues
 	${TRIDENT} fix
 
-full: ${TRIDENT} ${RTA}  # runs all automations
-	${TRIDENT} full
-
 help:  # shows all available Make commands
 	cat Makefile | grep '^[^ ]*:' | grep -v '.PHONY' | grep -v '.SILENT:' | grep '#' | grep -v help | sed 's/:.*#/#/' | column -s "#" -t
 
@@ -47,7 +44,8 @@ install:  # installs this tool on the local machine
 lint: ${TRIDENT} ${RTA}  # runs all linters
 	${TRIDENT} lint
 
-ps: fix test  # runs all automations
+ps: ${TRIDENT} ${RTA}  # runs all automations
+	${TRIDENT} pitstop
 
 setup: ${RTA}  # install development dependencies on this computer
 	rustup component add clippy
@@ -55,7 +53,8 @@ setup: ${RTA}  # install development dependencies on this computer
 	rustup component add rustfmt --toolchain nightly
 	${NPM} ci
 
-test: fix unit lint cuke  # runs all tests
+test: ${TRIDENT} ${RTA}  # runs all tests
+	${TRIDENT} full
 
 testwin: fix unit lint cukewin  # runs all tests on Windows
 
