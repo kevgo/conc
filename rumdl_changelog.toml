@@ -1,0 +1,12 @@
+# rumdl configuration file for formatting CHANGELOG.md
+
+include = ["CHANGELOG.md"]
+exclude = ["target/**", "features/**"]
+
+# heading-increment
+[MD001]
+enabled = false
+
+# text-wrap
+[MD013]
+reflow = false # disable text wrapping

@@ -1,5 +1,6 @@
 # run-that-app version to use
-RTA_VERSION = 0.36.0
+RTA_VERSION = 0.43.4
+TRIDENT_VERSION = 0.2.1
 
 ifeq ($(OS),Windows_NT)
   EXE = .exe
@@ -8,12 +9,7 @@ else
 endif
 
 RTA          = tools/rta@$(RTA_VERSION)$(EXE)
-DPRINT       = $(RTA) dprint
-GHERKIN_LINT = $(NPM) exec --yes gherkin-lint
-GHOKIN       = $(RTA) ghokin
-NPM          = $(RTA) npm
-RUMDL        = $(RTA) rumdl
-TAPLO        = $(RTA) taplo
+TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
 
 build:  # builds the codebase
 	cargo build
@@ -30,14 +26,8 @@ cukethis: build  # runs only end-to-end tests with a @this tag
 cukewin: build  # runs all end-to-end tests without the @unix tag
 	cargo test --test cucumber -- -t 'not @unix'
 
-fix: ${RTA}  # auto-corrects issues
-	cargo +nightly fix --allow-dirty
-	cargo clippy --fix --allow-dirty
-	cargo +nightly fmt
-	${DPRINT} fmt
-	${GHOKIN} fmt replace features/
-	$(RUMDL) fmt
-	$(TAPLO) format
+fix: ${TRIDENT} ${RTA}  # auto-corrects issues
+	${TRIDENT} fix
 
 help:  # shows all available Make commands
 	cat Makefile | grep '^[^ ]*:' | grep -v '.PHONY' | grep -v '.SILENT:' | grep '#' | grep -v help | sed 's/:.*#/#/' | column -s "#" -t
@@ -45,25 +35,19 @@ help:  # shows all available Make commands
 install:  # installs this tool on the local machine
 	cargo install --locked --path .
 
-lint: ${RTA}  # runs all linters
-	cargo clippy -- -Wclippy::pedantic --deny=clippy::unwrap_used --deny=clippy::expect_used --deny=clippy::panic  # lint production code
-	cargo clippy --all-targets --all-features -- --deny=warnings --allow=clippy::unwrap_used # lint all code including test code
-	cargo clippy --test=cucumber --all-features -- --deny=warnings \
-		--allow=clippy::unwrap_used
-	git diff --check
-	${GHERKIN_LINT}
-	$(RUMDL) check
-	# $(TAPLO) check  # current version has a bug with Cargo.toml, see https://github.com/rust-lang/cargo/issues/15030
+lint: ${TRIDENT} ${RTA}  # runs all linters
+	${TRIDENT} lint
 
-ps: fix test  # runs all automations
+ps: ${TRIDENT} ${RTA}  # runs all automations
+	${TRIDENT} pitstop
 
 setup: ${RTA}  # install development dependencies on this computer
 	rustup component add clippy
 	rustup toolchain add nightly
 	rustup component add rustfmt --toolchain nightly
-	${NPM} ci
 
-test: fix unit lint cuke  # runs all tests
+test: ${TRIDENT} ${RTA}  # runs all tests
+	${TRIDENT} full
 
 testwin: fix unit lint cukewin  # runs all tests on Windows
 
@@ -87,6 +71,13 @@ update:  # updates the dependencies
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
+
+${TRIDENT}:
+	@rm -f tools/trident*
+	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
+	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
+
 
 .DEFAULT_GOAL := help
 .SILENT:
