@@ -63,16 +63,16 @@
 	},
 	"commands": {
 		"pitstop": {
-			"test": ["documentation"]
+			"test": ["unit"]
 		},
 		"full": {
-			"test": ["documentation"]
+			"test": ["unit"]
 		}
 	},
 	"global-test": [
 		{
-			"name": "documentation",
-			"command": "make --no-print-directory doc"
+			"name": "unit",
+			"command": "make --no-print-directory unit"
 		}
 	]
 }
