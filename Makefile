@@ -1,5 +1,5 @@
 # run-that-app version to use
-RTA_VERSION = 0.36.0
+RTA_VERSION = 0.43.4
 TRIDENT_VERSION = 0.2.1
 
 ifeq ($(OS),Windows_NT)
