@@ -1,5 +1,6 @@
 # run-that-app version to use
 RTA_VERSION = 0.36.0
+TRIDENT_VERSION = 0.2.1
 
 ifeq ($(OS),Windows_NT)
   EXE = .exe
@@ -8,6 +9,7 @@ else
 endif
 
 RTA          = tools/rta@$(RTA_VERSION)$(EXE)
+TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
 DPRINT       = $(RTA) dprint
 GHERKIN_LINT = $(NPM) exec --yes gherkin-lint
 GHOKIN       = $(RTA) ghokin
@@ -30,14 +32,8 @@ cukethis: build  # runs only end-to-end tests with a @this tag
 cukewin: build  # runs all end-to-end tests without the @unix tag
 	cargo test --test cucumber -- -t 'not @unix'
 
-fix: ${RTA}  # auto-corrects issues
-	cargo +nightly fix --allow-dirty
-	cargo clippy --fix --allow-dirty
-	cargo +nightly fmt
-	${DPRINT} fmt
-	${GHOKIN} fmt replace features/
-	$(RUMDL) fmt
-	$(TAPLO) format
+fix: ${TRIDENT}  # auto-corrects issues
+	${TRIDENT} fix
 
 help:  # shows all available Make commands
 	cat Makefile | grep '^[^ ]*:' | grep -v '.PHONY' | grep -v '.SILENT:' | grep '#' | grep -v help | sed 's/:.*#/#/' | column -s "#" -t
@@ -87,6 +83,12 @@ update:  # updates the dependencies
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
+
+${TRIDENT}:
+	@rm -f tools/trident*
+	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
+	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
+
 
 .DEFAULT_GOAL := help
 .SILENT:

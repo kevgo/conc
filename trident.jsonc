@@ -1,0 +1,54 @@
+{
+	"$schema": "https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json",
+	"ignore-files": ["target", ".rumdl_cache"],
+	"stacks": {
+		"markdown": {
+			"fix": {
+				"before": [
+					{
+						"name": "format changelog",
+						"command": "tools/rta rumdl fmt --config rumdl_changelog.toml"
+					}
+				]
+			}
+		},
+		"rust": {
+			"fix": {
+				"replace": [
+					{
+						"name": "cargo fix",
+						"command": "cargo +nightly fix --allow-dirty"
+					},
+					{
+						"name": "clippy fix",
+						"command": "cargo clippy --fix --allow-dirty"
+					},
+					{
+						"name": "rustfmt",
+						"command": "cargo +nightly fmt"
+					}
+				]
+			}
+		}
+	},
+	"applications": {
+		"keep-sorted": {
+			"enabled": true,
+			"ignore-files": ["Makefile"]
+		}
+	},
+	"commands": {
+		"pitstop": {
+			"test": ["documentation"]
+		},
+		"full": {
+			"test": ["documentation"]
+		}
+	},
+	"global-test": [
+		{
+			"name": "documentation",
+			"command": "make --no-print-directory doc"
+		}
+	]
+}
