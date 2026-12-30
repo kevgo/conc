@@ -32,15 +32,15 @@
 			"lint": {
 				"replace": [
 					{
-						"name": "clippy (production code)",
+						"name": "clippy production code",
 						"command": "cargo clippy -- -Wclippy::pedantic --deny=clippy::unwrap_used --deny=clippy::expect_used --deny=clippy::panic"
 					},
 					{
-						"name": "clippy (test code)",
+						"name": "clippy test code",
 						"command": "cargo clippy --all-targets --all-features -- --deny=warnings --allow=clippy::unwrap_used"
 					},
 					{
-						"name": "clippy (cucumber code)",
+						"name": "clippy cucumber code",
 						"command": "cargo clippy --test=cucumber --all-features -- --deny=warnings --allow=clippy::unwrap_used"
 					}
 				]
