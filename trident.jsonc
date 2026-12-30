@@ -63,16 +63,20 @@
 	},
 	"commands": {
 		"pitstop": {
-			"test": ["unit"]
+			"test": ["unit", "cuke"]
 		},
 		"full": {
-			"test": ["unit"]
+			"test": ["unit", "cuke"]
 		}
 	},
 	"global-test": [
 		{
 			"name": "unit",
 			"command": "make --no-print-directory unit"
+		},
+		{
+			"name": "cuke",
+			"command": "make --no-print-directory cuke"
 		}
 	]
 }
